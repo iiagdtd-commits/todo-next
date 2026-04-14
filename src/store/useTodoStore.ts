@@ -5,10 +5,10 @@ import type { Todo, FilterType } from '@/types/todo';
 interface TodoState {
   todos: Todo[];
   filter: FilterType;
-  addTodo: (text: string) => void;
+  addTodo: (text: string, dueDate?: string) => void;
   toggleTodo: (id: string) => void;
   deleteTodo: (id: string) => void;
-  editTodo: (id: string, text: string) => void;
+  editTodo: (id: string, text: string, dueDate?: string) => void;
   clearCompleted: () => void;
   setFilter: (filter: FilterType) => void;
 }
@@ -19,10 +19,10 @@ export const useTodoStore = create<TodoState>()(
       todos: [],
       filter: 'all',
 
-      addTodo: (text) =>
+      addTodo: (text, dueDate) =>
         set((s) => ({
           todos: [
-            { id: crypto.randomUUID(), text, completed: false, createdAt: Date.now() },
+            { id: crypto.randomUUID(), text, dueDate, completed: false, createdAt: Date.now() },
             ...s.todos,
           ],
         })),
@@ -37,9 +37,11 @@ export const useTodoStore = create<TodoState>()(
       deleteTodo: (id) =>
         set((s) => ({ todos: s.todos.filter((t) => t.id !== id) })),
 
-      editTodo: (id, text) =>
+      editTodo: (id, text, dueDate) =>
         set((s) => ({
-          todos: s.todos.map((t) => (t.id === id ? { ...t, text } : t)),
+          todos: s.todos.map((t) =>
+            t.id === id ? { ...t, text, dueDate } : t
+          ),
         })),
 
       clearCompleted: () =>
